@@ -1,0 +1,31 @@
+name: Build SubBurner.exe
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Windows cross-compiler
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq mingw-w64
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-gnu
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: |
+          cargo build --release --target x86_64-pc-windows-gnu
+      - name: Publish SubBurner.exe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp target/x86_64-pc-windows-gnu/release/subburner.exe SubBurner.exe
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest SubBurner.exe --title "SubBurner (build ${{ github.run_number }})" --notes "Download SubBurner.exe below. Needs ffmpeg: the app offers to install it on first run." --latest

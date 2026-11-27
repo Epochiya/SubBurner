@@ -1,0 +1,20 @@
+[package]
+name = "subburner"
+version = "0.2.0"
+edition = "2021"
+
+[dependencies]
+eframe = { version = "0.31", default-features = false, features = ["glow", "default_fonts", "accesskit"] }
+rfd = "0.15"
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true
+panic = "abort"
+
+[features]
+# only for testing the UI on Linux
+linux-test = ["eframe/x11"]
